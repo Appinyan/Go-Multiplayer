@@ -11,11 +11,13 @@ from pyray import (
     get_screen_height,
     get_screen_width,
     gui_button,
+    gui_lock,
     gui_slider,
+    gui_unlock,
     measure_text,
 )
 
-from game.render_utils import draw_modal
+from game.render_utils import draw_modal, modal_content_pos
 
 # shared layout
 # TODO: needs to be extracted from here to a formal config system
@@ -37,7 +39,6 @@ RULES_TEXT = "Rules go here."
 class Screen(Enum):
     HOME = auto()
     PLAY = auto()
-    SETTINGS = auto()
 
 
 class HomeState:
@@ -45,6 +46,7 @@ class HomeState:
 
     def __init__(self) -> None:
         self.rules_open = False
+        self.settings_open = False
 
 
 class SettingsState:
@@ -79,49 +81,27 @@ def _button(
     return bool(gui_button(bounds, label))
 
 
-def draw_home(state: HomeState) -> Screen | None:
-    """title screen: singleplayer, multiplayer, settings, rules"""
-    if state.rules_open:
-        if draw_modal("Rules", RULES_TEXT):
-            state.rules_open = False
-        return None
-
-    _draw_centered_label("GO!!!", 88, TITLE_SIZE)
-
-    first_y = get_screen_height() * 0.36
-    if _button("Singleplayer", first_y, BUTTON_WIDTH):
-        # STUB: start a local game instead of the WIP placeholder.
-        return Screen.PLAY
-    second_y = first_y + BUTTON_HEIGHT + BUTTON_GAP
-    if _button("Multiplayer", second_y, BUTTON_WIDTH):
-        # STUB: open lobby / matchmaking instead of the WIP placeholder.
-        return Screen.PLAY
-    third_y = second_y + BUTTON_HEIGHT + BUTTON_GAP
-    if _button("Settings", third_y, SETTINGS_BUTTON_WIDTH):
-        return Screen.SETTINGS
-    fourth_y = third_y + BUTTON_HEIGHT + BUTTON_GAP
-    if _button("Rules", fourth_y, SETTINGS_BUTTON_WIDTH):
-        state.rules_open = True
-    return None
+def _draw_rules_modal() -> bool:
+    closed, x, y, _w, _h = draw_modal("Rules")
+    if closed:
+        return True
+    text_x, text_y = modal_content_pos(x, y)
+    draw_text(RULES_TEXT, text_x, text_y, 20, BLACK)
+    return False
 
 
-def draw_play() -> Screen | None:
-    """placeholder"""
-    # STUB: obvious, game
-    _draw_centered_label("game wip", 240, LABEL_SIZE)
-    back_y = get_screen_height() - 80
-    if _button("Back", back_y, BACK_WIDTH, BACK_HEIGHT):
-        return Screen.HOME
-    return None
+def _draw_settings_modal(state: SettingsState) -> bool:
+    closed, x, y, width, _h = draw_modal(
+        "Settings",
+        width=420,
+        height=220,
+    )
+    if closed:
+        return True
 
-
-def draw_settings(state: SettingsState) -> Screen | None:
-    """sliders stub"""
-    _draw_centered_label("Settings", 88, LABEL_SIZE)
-
-    slider_x = _center_x(SLIDER_WIDTH)
-    music_y = 220
-    sfx_y = 270
+    slider_x = x + (width - SLIDER_WIDTH) / 2
+    music_y = y + 64
+    sfx_y = y + 114
     # STUB: apply music volume to the audio device on change.
     gui_slider(
         (slider_x, music_y, SLIDER_WIDTH, SLIDER_HEIGHT),
@@ -140,7 +120,51 @@ def draw_settings(state: SettingsState) -> Screen | None:
         0.0,
         1.0,
     )
+    return False
 
+
+def draw_home(state: HomeState, settings: SettingsState) -> Screen | None:
+    """title screen: singleplayer, multiplayer, settings, rules"""
+    modal_was_open = state.rules_open or state.settings_open
+    if modal_was_open:
+        gui_lock()
+
+    _draw_centered_label("GO!!!", 88, TITLE_SIZE)
+
+    next_screen: Screen | None = None
+    first_y = get_screen_height() * 0.36
+    if _button("Singleplayer", first_y, BUTTON_WIDTH):
+        # STUB: start a local game instead of the WIP placeholder.
+        next_screen = Screen.PLAY
+    second_y = first_y + BUTTON_HEIGHT + BUTTON_GAP
+    if _button("Multiplayer", second_y, BUTTON_WIDTH):
+        # STUB: open lobby / matchmaking instead of the WIP placeholder.
+        next_screen = Screen.PLAY
+    third_y = second_y + BUTTON_HEIGHT + BUTTON_GAP
+    if _button("Settings", third_y, SETTINGS_BUTTON_WIDTH):
+        state.settings_open = True
+    fourth_y = third_y + BUTTON_HEIGHT + BUTTON_GAP
+    if _button("Rules", fourth_y, SETTINGS_BUTTON_WIDTH):
+        state.rules_open = True
+
+    if modal_was_open:
+        gui_unlock()
+
+    if state.rules_open:
+        if _draw_rules_modal():
+            state.rules_open = False
+        return None
+    if state.settings_open:
+        if _draw_settings_modal(settings):
+            state.settings_open = False
+        return None
+    return next_screen
+
+
+def draw_play() -> Screen | None:
+    """placeholder"""
+    # STUB: obvious, game
+    _draw_centered_label("game wip", 240, LABEL_SIZE)
     back_y = get_screen_height() - 80
     if _button("Back", back_y, BACK_WIDTH, BACK_HEIGHT):
         return Screen.HOME

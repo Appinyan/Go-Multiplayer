@@ -20,7 +20,6 @@ from game.screens import (
     SettingsState,
     draw_home,
     draw_play,
-    draw_settings,
 )
 
 WINDOW_WIDTH = 800
@@ -53,11 +52,9 @@ def run() -> None:
 
         next_screen: Screen | None = None
         if screen is Screen.HOME:
-            next_screen = draw_home(home)
+            next_screen = draw_home(home, settings)
         elif screen is Screen.PLAY:
             next_screen = draw_play()
-        elif screen is Screen.SETTINGS:
-            next_screen = draw_settings(settings)
 
         if next_screen is not None:
             screen = next_screen
