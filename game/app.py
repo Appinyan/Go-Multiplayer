@@ -15,6 +15,7 @@ from pyray import (
 )
 
 from game.screens import (
+    HomeState,
     Screen,
     SettingsState,
     draw_home,
@@ -43,6 +44,7 @@ def run() -> None:
     _apply_gui_style()
 
     screen = Screen.HOME
+    home = HomeState()
     settings = SettingsState()
 
     while not window_should_close():
@@ -51,7 +53,7 @@ def run() -> None:
 
         next_screen: Screen | None = None
         if screen is Screen.HOME:
-            next_screen = draw_home()
+            next_screen = draw_home(home)
         elif screen is Screen.PLAY:
             next_screen = draw_play()
         elif screen is Screen.SETTINGS:

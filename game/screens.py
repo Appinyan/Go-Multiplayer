@@ -15,6 +15,8 @@ from pyray import (
     measure_text,
 )
 
+from game.render_utils import draw_modal
+
 # shared layout
 # TODO: needs to be extracted from here to a formal config system
 TITLE_SIZE = 64
@@ -28,11 +30,21 @@ SLIDER_HEIGHT = 20
 BACK_WIDTH = 120
 BACK_HEIGHT = 36
 
+# STUB: write the rules of go here.
+RULES_TEXT = "Rules go here."
+
 
 class Screen(Enum):
     HOME = auto()
     PLAY = auto()
     SETTINGS = auto()
+
+
+class HomeState:
+    """home screen ui state"""
+
+    def __init__(self) -> None:
+        self.rules_open = False
 
 
 class SettingsState:
@@ -67,11 +79,16 @@ def _button(
     return bool(gui_button(bounds, label))
 
 
-def draw_home() -> Screen | None:
-    """title screen: singleplayer, multiplayer, settings"""
+def draw_home(state: HomeState) -> Screen | None:
+    """title screen: singleplayer, multiplayer, settings, rules"""
+    if state.rules_open:
+        if draw_modal("Rules", RULES_TEXT):
+            state.rules_open = False
+        return None
+
     _draw_centered_label("GO!!!", 88, TITLE_SIZE)
 
-    first_y = get_screen_height() * 0.40
+    first_y = get_screen_height() * 0.36
     if _button("Singleplayer", first_y, BUTTON_WIDTH):
         # STUB: start a local game instead of the WIP placeholder.
         return Screen.PLAY
@@ -82,6 +99,9 @@ def draw_home() -> Screen | None:
     third_y = second_y + BUTTON_HEIGHT + BUTTON_GAP
     if _button("Settings", third_y, SETTINGS_BUTTON_WIDTH):
         return Screen.SETTINGS
+    fourth_y = third_y + BUTTON_HEIGHT + BUTTON_GAP
+    if _button("Rules", fourth_y, SETTINGS_BUTTON_WIDTH):
+        state.rules_open = True
     return None
 
 
