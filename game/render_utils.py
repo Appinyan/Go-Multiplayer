@@ -3,16 +3,38 @@
 from pyray import (
     BLACK,
     draw_rectangle,
+    draw_text,
     fade,
     get_screen_height,
     get_screen_width,
+    gui_button,
     gui_window_box,
+    measure_text,
 )
 
 MODAL_WIDTH = 680
 MODAL_HEIGHT = 460
 MODAL_PAD = 16
 MODAL_TITLE_BAR = 24
+
+
+def center_x(width: float) -> float:
+    return (get_screen_width() - width) / 2
+
+
+def draw_centered_label(text: str, y: int, size: int) -> None:
+    x = (get_screen_width() - measure_text(text, size)) // 2
+    draw_text(text, x, y, size, BLACK)
+
+
+def button(
+    label: str,
+    y: float,
+    width: float,
+    height: float,
+) -> bool:
+    bounds = (center_x(width), y, width, height)
+    return bool(gui_button(bounds, label))
 
 
 def draw_modal(

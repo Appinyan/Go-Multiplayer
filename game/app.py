@@ -17,10 +17,10 @@ from pyray import (
 from game.screens import (
     HomeState,
     Screen,
-    SettingsState,
     draw_home,
     draw_play,
 )
+from game.settings import SettingsState
 
 WINDOW_WIDTH = 800
 WINDOW_HEIGHT = 600
@@ -61,4 +61,5 @@ def run() -> None:
 
         end_drawing()
 
+    settings.save()
     close_window()
