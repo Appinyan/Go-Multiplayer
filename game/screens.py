@@ -13,10 +13,13 @@ from pyray import (
     gui_unlock,
 )
 
+from game.assets import STONE_TILE, STONES_PNG, load_image
 from game.render_utils import (
     button,
+    center_x,
     draw_centered_label,
     draw_modal,
+    draw_tile,
     modal_content_pos,
 )
 from game.settings import SettingsState
@@ -132,10 +135,23 @@ def draw_home(state: HomeState, settings: SettingsState) -> Screen | None:
     return next_screen
 
 
+def _draw_stone_tiles() -> None:
+    """test draw: black and white tiles from stones.png"""
+    sheet = load_image(STONES_PNG)
+    scale = 2.0
+    size = STONE_TILE * scale
+    gap = 24.0
+    x = center_x(size * 2 + gap)
+    y = 160.0
+    draw_tile(sheet, 0, 0, STONE_TILE, x, y, scale)
+    draw_tile(sheet, 1, 0, STONE_TILE, x + size + gap, y, scale)
+
+
 def draw_play() -> Screen | None:
     """placeholder"""
     # STUB: obvious, game
-    draw_centered_label("game wip", 240, LABEL_SIZE)
+    draw_centered_label("game wip", 48, LABEL_SIZE)
+    _draw_stone_tiles()
     back_y = get_screen_height() - 80
     if button("Back", back_y, BACK_WIDTH, BACK_HEIGHT):
         return Screen.HOME

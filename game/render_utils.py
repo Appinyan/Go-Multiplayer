@@ -2,8 +2,11 @@
 
 from pyray import (
     BLACK,
+    WHITE,
+    Texture,
     draw_rectangle,
     draw_text,
+    draw_texture_pro,
     fade,
     get_screen_height,
     get_screen_width,
@@ -59,3 +62,18 @@ def draw_modal(
 def modal_content_pos(x: float, y: float) -> tuple[int, int]:
     """top-left of modal body under the title bar"""
     return int(x) + MODAL_PAD, int(y) + MODAL_TITLE_BAR + MODAL_PAD
+
+
+def draw_tile(
+    texture: Texture,
+    col: int,
+    row: int,
+    tile: int,
+    x: float,
+    y: float,
+    scale: float = 1.0,
+) -> None:
+    """draw one atlas cell. col/row are tile indexes, not pixels"""
+    src = (col * tile, row * tile, tile, tile)
+    dst = (x, y, tile * scale, tile * scale)
+    draw_texture_pro(texture, src, dst, (0, 0), 0.0, WHITE)
