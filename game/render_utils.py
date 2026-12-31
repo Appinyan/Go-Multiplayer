@@ -2,17 +2,42 @@
 
 from pyray import (
     BLACK,
+    WHITE,
+    Texture,
     draw_rectangle,
+    draw_text,
+    draw_texture_pro,
     fade,
     get_screen_height,
     get_screen_width,
+    gui_button,
     gui_window_box,
+    measure_text,
 )
 
 MODAL_WIDTH = 680
 MODAL_HEIGHT = 460
 MODAL_PAD = 16
 MODAL_TITLE_BAR = 24
+
+
+def center_x(width: float) -> float:
+    return (get_screen_width() - width) / 2
+
+
+def draw_centered_label(text: str, y: int, size: int) -> None:
+    x = (get_screen_width() - measure_text(text, size)) // 2
+    draw_text(text, x, y, size, BLACK)
+
+
+def button(
+    label: str,
+    y: float,
+    width: float,
+    height: float,
+) -> bool:
+    bounds = (center_x(width), y, width, height)
+    return bool(gui_button(bounds, label))
 
 
 def draw_modal(
@@ -37,3 +62,18 @@ def draw_modal(
 def modal_content_pos(x: float, y: float) -> tuple[int, int]:
     """top-left of modal body under the title bar"""
     return int(x) + MODAL_PAD, int(y) + MODAL_TITLE_BAR + MODAL_PAD
+
+
+def draw_tile(
+    texture: Texture,
+    col: int,
+    row: int,
+    tile: int,
+    x: float,
+    y: float,
+    scale: float = 1.0,
+) -> None:
+    """draw one atlas cell. col/row are tile indexes, not pixels"""
+    src = (col * tile, row * tile, tile, tile)
+    dst = (x, y, tile * scale, tile * scale)
+    draw_texture_pro(texture, src, dst, (0, 0), 0.0, WHITE)

@@ -14,13 +14,14 @@ from pyray import (
     window_should_close,
 )
 
+from game.assets import preload_images, unload_assets
 from game.screens import (
     HomeState,
     Screen,
-    SettingsState,
     draw_home,
     draw_play,
 )
+from game.settings import SettingsState
 
 WINDOW_WIDTH = 800
 WINDOW_HEIGHT = 600
@@ -41,6 +42,7 @@ def run() -> None:
     init_window(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE)
     set_target_fps(TARGET_FPS)
     _apply_gui_style()
+    preload_images()
 
     screen = Screen.HOME
     home = HomeState()
@@ -61,4 +63,6 @@ def run() -> None:
 
         end_drawing()
 
+    settings.save()
+    unload_assets()
     close_window()
