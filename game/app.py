@@ -17,14 +17,15 @@ from pyray import (
 from game.assets import preload_images, unload_assets
 from game.screens import (
     HomeState,
+    PlayState,
     Screen,
     draw_home,
     draw_play,
 )
 from game.settings import SettingsState
 
-WINDOW_WIDTH = 800
-WINDOW_HEIGHT = 600
+WINDOW_WIDTH = 1024
+WINDOW_HEIGHT = 768
 WINDOW_TITLE = "go"
 TARGET_FPS = 60
 GUI_TEXT_SIZE = 20
@@ -46,6 +47,7 @@ def run() -> None:
 
     screen = Screen.HOME
     home = HomeState()
+    play = PlayState()
     settings = SettingsState()
 
     while not window_should_close():
@@ -56,9 +58,11 @@ def run() -> None:
         if screen is Screen.HOME:
             next_screen = draw_home(home, settings)
         elif screen is Screen.PLAY:
-            next_screen = draw_play()
+            next_screen = draw_play(play)
 
         if next_screen is not None:
+            if next_screen is Screen.PLAY:
+                play.reset()
             screen = next_screen
 
         end_drawing()
