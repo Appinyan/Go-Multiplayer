@@ -1,9 +1,11 @@
 """shared draw helpers"""
 
 from pyray import (
+    BEIGE,
     BLACK,
     WHITE,
     Texture,
+    draw_line,
     draw_rectangle,
     draw_text,
     draw_texture_pro,
@@ -39,15 +41,17 @@ def centered_button(
     bounds = (center_x(width), y, width, height)
     return bool(gui_button(bounds, label))
 
+
 def button(
     label: str,
     x: float,
     y: float,
     width: float,
     height: float,
-    ) -> bool:
+) -> bool:
     bounds = (x, y, width, height)
     return bool(gui_button(bounds, label))
+
 
 def draw_modal(
     title: str,
@@ -71,6 +75,48 @@ def draw_modal(
 def modal_content_pos(x: float, y: float) -> tuple[int, int]:
     """top-left of modal body under the title bar"""
     return int(x) + MODAL_PAD, int(y) + MODAL_TITLE_BAR + MODAL_PAD
+
+
+def board_layout(size: int) -> tuple[float, float, float]:
+    """return (left, top, step) for a size x size intersection grid"""
+    screen_w = get_screen_width()
+    screen_h = get_screen_height()
+    top = 56
+    bottom = 100
+    side = min(screen_w - 80, screen_h - top - bottom)
+    x = (screen_w - side) / 2
+    y = float(top)
+    pad = side * 0.06
+    grid = side - 2 * pad
+    step = grid / (size - 1)
+    return x + pad, y + pad, step
+
+
+def draw_board(size: int) -> None:
+    """crude board: filled square plus a size x size line grid.
+
+    STUB: replace with real board art later.
+    """
+    if size < 2:
+        return
+
+    screen_w = get_screen_width()
+    screen_h = get_screen_height()
+    top = 56
+    bottom = 100
+    side = min(screen_w - 80, screen_h - top - bottom)
+    x = (screen_w - side) / 2
+    y = float(top)
+    draw_rectangle(int(x), int(y), int(side), int(side), BEIGE)
+
+    left, top_line, step = board_layout(size)
+    right = left + step * (size - 1)
+    bottom_line = top_line + step * (size - 1)
+    for i in range(size):
+        px = left + i * step
+        py = top_line + i * step
+        draw_line(int(left), int(py), int(right), int(py), BLACK)
+        draw_line(int(px), int(top_line), int(px), int(bottom_line), BLACK)
 
 
 def draw_tile(
