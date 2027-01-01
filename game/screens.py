@@ -15,6 +15,7 @@ from pyray import (
 
 from game.assets import STONE_TILE, STONES_PNG, load_image
 from game.render_utils import (
+    centered_button,
     button,
     center_x,
     draw_centered_label,
@@ -43,6 +44,7 @@ RULES_TEXT = "Rules go here."
 
 class Screen(Enum):
     HOME = auto()
+    SELECT = auto()
     PLAY = auto()
 
 
@@ -53,6 +55,11 @@ class HomeState:
         self.rules_open = False
         self.settings_open = False
 
+class SelectState:
+    """home screen ui state"""
+
+    def __init__(self) -> None:
+        self.selected_color: str | None = None
 
 def _draw_rules_modal() -> bool:
     closed, x, y, _w, _h = draw_modal("Rules")
@@ -106,18 +113,18 @@ def draw_home(state: HomeState, settings: SettingsState) -> Screen | None:
 
     next_screen: Screen | None = None
     first_y = get_screen_height() * 0.36
-    if button("Singleplayer", first_y, BUTTON_WIDTH, BUTTON_HEIGHT):
+    if centered_button("Singleplayer", first_y, BUTTON_WIDTH, BUTTON_HEIGHT):
         # STUB: start a local game instead of the WIP placeholder.
-        next_screen = Screen.PLAY
+        next_screen = Screen.SELECT
     second_y = first_y + BUTTON_HEIGHT + BUTTON_GAP
-    if button("Multiplayer", second_y, BUTTON_WIDTH, BUTTON_HEIGHT):
+    if centered_button("Multiplayer", second_y, BUTTON_WIDTH, BUTTON_HEIGHT):
         # STUB: open lobby / matchmaking instead of the WIP placeholder.
         next_screen = Screen.PLAY
     third_y = second_y + BUTTON_HEIGHT + BUTTON_GAP
-    if button("Settings", third_y, SETTINGS_BUTTON_WIDTH, BUTTON_HEIGHT):
+    if centered_button("Settings", third_y, SETTINGS_BUTTON_WIDTH, BUTTON_HEIGHT):
         state.settings_open = True
     fourth_y = third_y + BUTTON_HEIGHT + BUTTON_GAP
-    if button("Rules", fourth_y, SETTINGS_BUTTON_WIDTH, BUTTON_HEIGHT):
+    if centered_button("Rules", fourth_y, SETTINGS_BUTTON_WIDTH, BUTTON_HEIGHT):
         state.rules_open = True
 
     if modal_was_open:
@@ -147,12 +154,31 @@ def _draw_stone_tiles() -> None:
     draw_tile(sheet, 1, 0, STONE_TILE, x + size + gap, y, scale)
 
 
+def draw_select(state: SelectState) -> Screen | None:
+    """placeholder"""
+    # STUB: obvious, game
+    draw_centered_label("Select Color", 48, LABEL_SIZE)
+    next_screen: Screen | None = None
+    colors_y = get_screen_height() * 0.36
+    total_width = BUTTON_WIDTH * 2 + BUTTON_GAP
+    start_x = center_x(total_width)
+    if button("Black", start_x, colors_y, BUTTON_WIDTH, BUTTON_HEIGHT):
+        state.selected_color = "black"
+        next_screen = Screen.PLAY
+    if button("White", start_x + BUTTON_WIDTH + BUTTON_GAP, colors_y, BUTTON_WIDTH, BUTTON_HEIGHT):
+        state.selected_color = "white"
+        next_screen = Screen.PLAY
+    back_y = get_screen_height() - 80
+    if centered_button("Back", back_y, BACK_WIDTH, BACK_HEIGHT):
+        return Screen.HOME
+    return next_screen
+    
 def draw_play() -> Screen | None:
     """placeholder"""
     # STUB: obvious, game
-    draw_centered_label("game wip", 48, LABEL_SIZE)
+    draw_centered_label("wip", 48, LABEL_SIZE)
     _draw_stone_tiles()
     back_y = get_screen_height() - 80
-    if button("Back", back_y, BACK_WIDTH, BACK_HEIGHT):
+    if centered_button("Back", back_y, BACK_WIDTH, BACK_HEIGHT):
         return Screen.HOME
     return None
