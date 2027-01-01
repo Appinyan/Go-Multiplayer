@@ -22,6 +22,8 @@ from game.assets import STONE_TILE, STONES_PNG, load_image
 from game.render_utils import (
     board_layout,
     button,
+    center_x,
+    centered_button,
     draw_board,
     draw_centered_label,
     draw_modal,
@@ -35,6 +37,7 @@ from game.state import EMPTY, GameState
 # shared layout
 # TODO: needs to be extracted from here to a formal config system
 TITLE_SIZE = 64
+LABEL_SIZE = 28
 BUTTON_WIDTH = 240
 BUTTON_HEIGHT = 44
 SETTINGS_BUTTON_WIDTH = 160
@@ -50,6 +53,7 @@ RULES_TEXT = "Rules go here."
 
 class Screen(Enum):
     HOME = auto()
+    SELECT = auto()
     PLAY = auto()
 
 
@@ -59,6 +63,13 @@ class HomeState:
     def __init__(self) -> None:
         self.rules_open = False
         self.settings_open = False
+
+
+class SelectState:
+    """home screen ui state"""
+
+    def __init__(self) -> None:
+        self.selected_color: str | None = None
 
 
 class PlayState:
@@ -127,18 +138,22 @@ def draw_home(state: HomeState, settings: SettingsState) -> Screen | None:
 
     next_screen: Screen | None = None
     first_y = get_screen_height() * 0.36
-    if button("Singleplayer", first_y, BUTTON_WIDTH, BUTTON_HEIGHT):
+    if centered_button("Singleplayer", first_y, BUTTON_WIDTH, BUTTON_HEIGHT):
         # STUB: start a local game instead of the WIP placeholder.
-        next_screen = Screen.PLAY
+        next_screen = Screen.SELECT
     second_y = first_y + BUTTON_HEIGHT + BUTTON_GAP
-    if button("Multiplayer", second_y, BUTTON_WIDTH, BUTTON_HEIGHT):
+    if centered_button("Multiplayer", second_y, BUTTON_WIDTH, BUTTON_HEIGHT):
         # STUB: open lobby / matchmaking instead of the WIP placeholder.
         next_screen = Screen.PLAY
     third_y = second_y + BUTTON_HEIGHT + BUTTON_GAP
-    if button("Settings", third_y, SETTINGS_BUTTON_WIDTH, BUTTON_HEIGHT):
+    if centered_button(
+        "Settings", third_y, SETTINGS_BUTTON_WIDTH, BUTTON_HEIGHT
+    ):
         state.settings_open = True
     fourth_y = third_y + BUTTON_HEIGHT + BUTTON_GAP
-    if button("Rules", fourth_y, SETTINGS_BUTTON_WIDTH, BUTTON_HEIGHT):
+    if centered_button(
+        "Rules", fourth_y, SETTINGS_BUTTON_WIDTH, BUTTON_HEIGHT
+    ):
         state.rules_open = True
 
     if modal_was_open:
@@ -191,6 +206,27 @@ def _draw_stones(state: PlayState) -> None:
             draw_tile(sheet, tile_col, 0, STONE_TILE, x, y, scale)
 
 
+def draw_select(state: SelectState) -> Screen | None:
+    """placeholder"""
+    # STUB: obvious, game
+    draw_centered_label("Select Color", 48, LABEL_SIZE)
+    next_screen: Screen | None = None
+    colors_y = get_screen_height() * 0.36
+    total_width = BUTTON_WIDTH * 2 + BUTTON_GAP
+    start_x = center_x(total_width)
+    if button("Black", start_x, colors_y, BUTTON_WIDTH, BUTTON_HEIGHT):
+        state.selected_color = "black"
+        next_screen = Screen.PLAY
+    white_x = start_x + BUTTON_WIDTH + BUTTON_GAP
+    if button("White", white_x, colors_y, BUTTON_WIDTH, BUTTON_HEIGHT):
+        state.selected_color = "white"
+        next_screen = Screen.PLAY
+    back_y = get_screen_height() - 80
+    if centered_button("Back", back_y, BACK_WIDTH, BACK_HEIGHT):
+        return Screen.HOME
+    return next_screen
+
+
 def draw_play(state: PlayState) -> Screen | None:
     """local hotseat board"""
     sizes = (9, 13, 19)
@@ -220,6 +256,6 @@ def draw_play(state: PlayState) -> Screen | None:
     if gui_button((16, pass_y, 80, BACK_HEIGHT), "Pass"):
         state.game.pass_turn()
 
-    if button("Back", pass_y, BACK_WIDTH, BACK_HEIGHT):
+    if centered_button("Back", pass_y, BACK_WIDTH, BACK_HEIGHT):
         return Screen.HOME
     return None

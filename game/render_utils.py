@@ -32,13 +32,24 @@ def draw_centered_label(text: str, y: int, size: int) -> None:
     draw_text(text, x, y, size, BLACK)
 
 
-def button(
+def centered_button(
     label: str,
     y: float,
     width: float,
     height: float,
 ) -> bool:
     bounds = (center_x(width), y, width, height)
+    return bool(gui_button(bounds, label))
+
+
+def button(
+    label: str,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+) -> bool:
+    bounds = (x, y, width, height)
     return bool(gui_button(bounds, label))
 
 

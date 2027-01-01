@@ -19,8 +19,10 @@ from game.screens import (
     HomeState,
     PlayState,
     Screen,
+    SelectState,
     draw_home,
     draw_play,
+    draw_select,
 )
 from game.settings import SettingsState
 
@@ -49,6 +51,7 @@ def run() -> None:
     home = HomeState()
     play = PlayState()
     settings = SettingsState()
+    select = SelectState()
 
     while not window_should_close():
         begin_drawing()
@@ -57,6 +60,8 @@ def run() -> None:
         next_screen: Screen | None = None
         if screen is Screen.HOME:
             next_screen = draw_home(home, settings)
+        elif screen is Screen.SELECT:
+            next_screen = draw_select(select)
         elif screen is Screen.PLAY:
             next_screen = draw_play(play)
 
