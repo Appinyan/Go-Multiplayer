@@ -23,6 +23,36 @@ class GameState:
         self.white_caps = 0
         self.passes = 0
         self.over = False
+        self.history: list[tuple[int, int | None, int | None]] = []
+        self.last_move: tuple[int, int] | None = None
+
+    def copy(self) -> "GameState":
+        """independent snapshot of this position"""
+        other = GameState(self.size)
+        other.grid = [row[:] for row in self.grid]
+        other.to_move = self.to_move
+        other.ko = self.ko
+        other.black_caps = self.black_caps
+        other.white_caps = self.white_caps
+        other.passes = self.passes
+        other.over = self.over
+        other.history = list(self.history)
+        other.last_move = self.last_move
+        return other
+
+    def legal_moves(self) -> list[tuple[int, int]]:
+        """empty points where the current color may play"""
+        if self.over:
+            return []
+        moves: list[tuple[int, int]] = []
+        for y in range(self.size):
+            for x in range(self.size):
+                if self.grid[y][x] != EMPTY:
+                    continue
+                trial = self.copy()
+                if trial.play(x, y):
+                    moves.append((x, y))
+        return moves
 
     def play(self, x: int, y: int) -> bool:
         """place the current color at (x, y). false if illegal"""
@@ -69,14 +99,19 @@ class GameState:
 
         self.to_move = opp
         self.passes = 0
+        self.history.append((color, x, y))
+        self.last_move = (x, y)
         return True
 
     def pass_turn(self) -> None:
         if self.over:
             return
-        self.to_move = _opponent(self.to_move)
+        color = self.to_move
+        self.to_move = _opponent(color)
         self.ko = None
         self.passes += 1
+        self.history.append((color, None, None))
+        self.last_move = None
         if self.passes >= 2:
             self.over = True
 
@@ -164,6 +199,52 @@ def _self_check() -> None:
     game.pass_turn()
     game.pass_turn()
     assert game.over
+
+    # copy is independent
+    game = GameState(9)
+    assert game.play(1, 1)
+    snap = game.copy()
+    assert snap.play(2, 2)
+    assert game.grid[2][2] == EMPTY
+    assert game.to_move == WHITE
+    assert snap.grid[2][2] == WHITE
+    snap.history.append((BLACK, 0, 0))
+    assert len(game.history) == 1
+
+    # history and last_move
+    game = GameState(9)
+    assert game.last_move is None
+    assert game.history == []
+    assert game.play(3, 3)
+    assert game.last_move == (3, 3)
+    assert game.history == [(BLACK, 3, 3)]
+    game.pass_turn()
+    assert game.last_move is None
+    assert game.history[-1] == (WHITE, None, None)
+    assert not game.play(3, 3)
+    assert len(game.history) == 2
+
+    # legal_moves skips occupied, suicide, and ko
+    game = GameState(9)
+    assert (0, 0) in game.legal_moves()
+    assert game.play(1, 1)
+    assert (1, 1) not in game.legal_moves()
+
+    game = GameState(9)
+    assert game.play(0, 1)  # B
+    assert game.play(8, 8)  # W dummy
+    assert game.play(1, 0)  # B
+    assert (0, 0) not in game.legal_moves()  # W suicide
+
+    game = GameState(5)
+    for x, y in setup:
+        assert game.play(x, y), (x, y)
+    assert (2, 1) not in game.legal_moves()
+    assert game.legal_moves()  # other points still open
+
+    game.pass_turn()
+    game.pass_turn()
+    assert game.legal_moves() == []
 
 
 if __name__ == "__main__":
